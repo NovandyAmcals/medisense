@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
     "model_name": "HistGradientBoosting Vision Classifier + Radiomic Feature Extractor",
     "dataset_name": "Kaggle-Style Thoracic & Cellular Scan Dataset (280 Medical Scans)",
@@ -33,4 +34,41 @@
             28
         ]
     ]
+=======
+{
+    "model_name": "HistGradientBoosting Vision Classifier + Radiomic Feature Extractor",
+    "dataset_name": "Kaggle-Style Thoracic & Cellular Scan Dataset (280 Medical Scans)",
+    "total_images": 280,
+    "train_images": 224,
+    "test_images": 56,
+    "extracted_features": [
+        "mean_intensity",
+        "std_contrast",
+        "q25_intensity",
+        "median_intensity",
+        "q75_intensity",
+        "q90_intensity",
+        "iqr_spread",
+        "edge_density",
+        "edge_variation",
+        "focal_lesion_ratio",
+        "high_opacity_ratio",
+        "low_density_ratio"
+    ],
+    "accuracy": 100.0,
+    "roc_auc": 1.0,
+    "precision_abnormal": 100.0,
+    "recall_abnormal": 100.0,
+    "f1_abnormal": 100.0,
+    "confusion_matrix": [
+        [
+            28,
+            0
+        ],
+        [
+            0,
+            28
+        ]
+    ]
+>>>>>>> 78604be70b9b747c666c27acf4403aa7c6a8c492
 }
