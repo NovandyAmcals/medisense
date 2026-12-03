@@ -1,10 +1,16 @@
----
-title: Medisense
-emoji: 🚀
-colorFrom: pink
-colorTo: indigo
-sdk: static
-pinned: false
----
+# MediSense — AI Scan Diagnostics & Hospital Management (FastAPI + PostgreSQL)
 
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+## Run Locally
+```bash
+pip install -r requirements.txt
+python model_training/train_vision_ai.py
+uvicorn main:app --reload
+```
+Open `http://127.0.0.1:8000` (Admin: `admin` / `admin123`, Doctor: `dr.clarissa` / `doctor123`).
+
+## Deploy to Neon PostgreSQL & Render
+1. Create a Neon PostgreSQL database and run `database_export.sql` (or let SQLAlchemy auto-create tables on startup).
+2. Create a Render Web Service:
+   - **Build Command:** `pip install -r requirements.txt && python model_training/train_vision_ai.py`
+   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+   - **Env Var:** `DATABASE_URL` = your Neon PostgreSQL connection string.
