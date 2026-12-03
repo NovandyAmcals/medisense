@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+{% block admin_title %}Riwayat Scan Pasien &amp; Log AI{% endblock %}
+{% block admin_body %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.15rem;">
+    <div style="display:flex; gap:0.45rem;">
+      <a href="/admin/logs?tab=all" class="btn btn-sm {% if tab == 'all' %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
+      <a href="/admin/logs?tab=high" class="btn btn-sm {% if tab == 'high' %}btn-primary{% else %}btn-outline{% endif %}">Risiko Tinggi</a>
+      <a href="/admin/logs?tab=low" class="btn btn-sm {% if tab == 'low' %}btn-primary{% else %}btn-outline{% endif %}">Normal</a>
+    </div>
+    <a href="/predict" class="btn btn-primary btn-sm">+ Catat Scan Baru</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Citra</th>
+          <th>Kode &amp; Pasien</th>
+          <th>Pemeriksa</th>
+          <th>Hasil AI</th>
+          <th>Keyakinan</th>
+          <th>Catatan</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td><img src="/static/uploads/{{ log.image_filename }}" class="scan-thumb" alt="scan" /></td>
+          <td><strong>{{ log.case_code }}</strong><br />{{ log.patient_name }} ({{ log.patient_age }} thn)</td>
+          <td style="font-size:0.82rem;">{{ log.reviewed_by }}</td>
+          <td>
+            {% if log.risk_severity == 'High Risk' %}
+              <span class="badge badge-danger">Risiko Tinggi (Abnormal)</span>
+            {% else %}
+              <span class="badge badge-success">Normal (Risiko Rendah)</span>
+            {% endif %}
+          </td>
+          <td><strong>{{ log.confidence_score }}%</strong></td>
+          <td style="font-size:0.82rem; color:var(--text-muted); max-width:210px;">{{ log.clinical_notes }}</td>
+          <td>
+            <form action="/predict/delete/{{ log.id }}" method="post" onsubmit="return confirm('Hapus log pemindaian pasien ini?');">
+              <input type="hidden" name="redirect_to" value="/admin/logs" />
+              <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

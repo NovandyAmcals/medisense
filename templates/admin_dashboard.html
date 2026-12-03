@@ -1,0 +1,73 @@
+{% extends "admin_base.html" %}
+{% block admin_title %}Dasbor Statistik{% endblock %}
+{% block admin_body %}
+<div class="grid-4" style="margin-bottom: 1.6rem;">
+  <div class="card">
+    <span style="font-size: 0.8rem; color: var(--text-muted);">Total Pemindaian AI</span>
+    <div style="font-size: 2rem; font-weight: 700; margin-top: 0.2rem;">{{ total_scans }}</div>
+    <span style="font-size: 0.76rem; color: var(--text-muted);">{{ normal_count }} normal &bull; {{ high_risk_count }} risiko tinggi</span>
+  </div>
+  <div class="card">
+    <span style="font-size: 0.8rem; color: var(--text-muted);">Deteksi Risiko Tinggi</span>
+    <div style="font-size: 2rem; font-weight: 700; color: var(--danger); margin-top: 0.2rem;">{{ high_risk_count }}</div>
+    <span style="font-size: 0.76rem; color: var(--text-muted);">Prioritas tinjauan dokter</span>
+  </div>
+  <div class="card">
+    <span style="font-size: 0.8rem; color: var(--text-muted);">Staf Medis</span>
+    <div style="font-size: 2rem; font-weight: 700; margin-top: 0.2rem;">{{ staff_count }}</div>
+    <span style="font-size: 0.76rem; color: var(--text-muted);">Dokter, perawat &amp; admin</span>
+  </div>
+  <div class="card">
+    <span style="font-size: 0.8rem; color: var(--text-muted);">Stok Logistik Menipis</span>
+    <div style="font-size: 2rem; font-weight: 700; color: var(--gold-dark); margin-top: 0.2rem;">{{ low_stock_count }}</div>
+    <span style="font-size: 0.76rem; color: var(--text-muted);">Di bawah batas minimum stok</span>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem;">
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="font-size: 1.2rem;">Prediksi Pemindaian Terbaru</h3>
+      <a href="/admin/logs" class="btn btn-outline btn-sm">Semua Riwayat</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pasien</th><th>Hasil AI</th><th>Keyakinan</th></tr></thead>
+        <tbody>
+          {% for s in recent_scans %}
+          <tr>
+            <td><strong>{{ s.patient_name }}</strong><br /><span style="font-size:0.75rem; color:var(--text-muted);">{{ s.case_code }}</span></td>
+            <td>
+              {% if s.risk_severity == 'High Risk' %}
+                <span class="badge badge-danger">Risiko Tinggi (Abnormal)</span>
+              {% else %}
+                <span class="badge badge-success">Normal (Risiko Rendah)</span>
+              {% endif %}
+            </td>
+            <td><strong>{{ s.confidence_score }}%</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="font-size: 1.2rem;">Stok Logistik Medis</h3>
+      <a href="/admin/supplies" class="btn btn-outline btn-sm">Kelola Stok</a>
+    </div>
+    {% for item in supplies_preview %}
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.7rem 0; border-bottom:1px solid var(--border);">
+      <div>
+        <strong style="font-size:0.88rem;">{{ item.supply_name }}</strong>
+        <div style="font-size:0.75rem; color:var(--text-muted);">{{ item.supply_code }} &bull; {{ item.category }} (Min: {{ item.reorder_level }})</div>
+      </div>
+      <span class="badge {% if item.stock_qty <= item.reorder_level %}badge-danger{% else %}badge-success{% endif %}">
+        {{ item.stock_qty }} {{ item.unit }}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

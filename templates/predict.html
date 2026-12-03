@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Prediksi Scan AI &amp; Riwayat Data — MediSense{% endblock %}
+{% block content %}
+<div style="margin-bottom: 1.6rem;">
+  <span class="eyebrow">Ruang Kerja Diagnostik Dokter &amp; Perawat</span>
+  <h1 style="font-size: 2.3rem;">Skrining Citra Medis AI</h1>
+  <p style="color: var(--text-muted);">Unggah citra pemindaian pasien untuk menjalankan prediksi kelainan AI, menyimpan hasil ke PostgreSQL (Create/Read), atau menghapus data (Delete).</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1.65fr; gap: 1.6rem; align-items: start;">
+  <!-- CREATE: Unggah Citra Scan & Jalankan Model AI -->
+  <div class="card">
+    <h2 style="font-size: 1.3rem; margin-bottom: 0.9rem;">Unggah Pemindaian Pasien</h2>
+    <form action="/predict/create" method="post" enctype="multipart/form-data">
+      <div class="grid-2" style="gap: 0.75rem;">
+        <div class="form-group">
+          <label>Nama Pasien</label>
+          <input type="text" name="patient_name" class="form-control" placeholder="mis. Rina Wijaya" required />
+        </div>
+        <div class="form-group">
+          <label>Usia (Tahun)</label>
+          <input type="number" name="patient_age" class="form-control" value="42" min="1" max="120" required />
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap: 0.75rem;">
+        <div class="form-group">
+          <label>Jenis Kelamin</label>
+          <select name="gender" class="form-control">
+            <option value="Perempuan">Perempuan</option>
+            <option value="Laki-laki">Laki-laki</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Modalitas Pemindaian</label>
+          <select name="scan_type" class="form-control">
+            <option value="Thoracic Scan">Thoracic Scan</option>
+            <option value="Cellular Microscopy">Cellular Microscopy</option>
+            <option value="Radiology Image">Radiology Image</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Berkas Citra Medis (.png, .jpg, .jpeg)</label>
+        <input type="file" name="scan_file" accept="image/*" required />
+      </div>
+
+      <div class="form-group">
+        <label>Catatan Klinis Dokter / Perawat</label>
+        <input type="text" name="clinical_notes" class="form-control" placeholder="Keluhan pasien atau observasi triase..." />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Jalankan Prediksi AI &amp; Simpan</button>
+    </form>
+  </div>
+
+  <!-- READ & DELETE: Hasil Prediksi Tersimpan di Database -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.1rem;">
+      <div>
+        <h2 style="font-size: 1.3rem;">Riwayat Prediksi Tersimpan ({{ records|length }})</h2>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Tersimpan di Database PostgreSQL</span>
+      </div>
+      <div style="display: flex; gap: 0.4rem;">
+        <a href="/predict?risk_filter=all" class="btn btn-sm {% if risk_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
+        <a href="/predict?risk_filter=high" class="btn btn-sm {% if risk_filter == 'high' %}btn-primary{% else %}btn-outline{% endif %}">Risiko Tinggi</a>
+        <a href="/predict?risk_filter=low" class="btn btn-sm {% if risk_filter == 'low' %}btn-primary{% else %}btn-outline{% endif %}">Normal</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Citra</th>
+            <th>Pasien</th>
+            <th>Hasil Prediksi AI</th>
+            <th>Keyakinan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td><img src="/static/uploads/{{ r.image_filename }}" alt="scan" class="scan-thumb" /></td>
+            <td>
+              <strong>{{ r.patient_name }}</strong><br />
+              <span style="font-size: 0.75rem; color: var(--text-muted);">{{ r.case_code }} &bull; {{ r.patient_age }} thn &bull; {{ r.scan_type }}</span>
+            </td>
+            <td>
+              {% if r.risk_severity == 'High Risk' %}
+                <span class="badge badge-danger">Risiko Tinggi (Abnormal)</span>
+              {% else %}
+                <span class="badge badge-success">Normal (Risiko Rendah)</span>
+              {% endif %}
+            </td>
+            <td><strong>{{ r.confidence_score }}%</strong></td>
+            <td>
+              <form action="/predict/delete/{{ r.id }}" method="post" onsubmit="return confirm('Hapus data hasil prediksi ini dari database?');">
+                <input type="hidden" name="redirect_to" value="/predict" />
+                <button type="submit" class="btn btn-danger">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+              Belum ada data prediksi yang sesuai dengan filter ini. Silakan unggah citra medis untuk membuat prediksi baru.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Tentang MediSense{% endblock %}
+{% block content %}
+<div style="max-width: 820px; margin: 1.5rem auto;">
+  <span class="eyebrow">Tentang MediSense</span>
+  <h1 style="font-size: 2.7rem; line-height: 1.15; margin-bottom: 1.1rem;">
+    Alur kerja diagnostik AI yang terstruktur untuk tim medis.
+  </h1>
+  <p style="font-size: 1rem; color: var(--text-muted); margin-bottom: 1rem;">
+    MediSense menggabungkan ekstraksi fitur citra radiomik dan klasifikasi <em>gradient-boosted</em> dengan konsol manajemen operasional rumah sakit. Dokter dan perawat dapat menjalankan skrining citra medis secara cepat serta mencatat hasil pemeriksaan, sementara administrator mengelola logistik medis, riwayat pasien, dan jadwal shift staf.
+  </p>
+  <div class="grid-3" style="margin: 1.8rem 0;">
+    <div class="card">
+      <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Mudah Diakses</h3>
+      <p style="font-size: 0.86rem; color: var(--text-muted);">Skrining citra berbasis web yang responsif dan dapat digunakan dari berbagai perangkat klinik.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Transparan</h3>
+      <p style="font-size: 0.86rem; color: var(--text-muted);">Setiap hasil analisis AI mencatat skor keyakinan model, parameter radiomik, serta identitas pemeriksa.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">Terorganisir</h3>
+      <p style="font-size: 0.86rem; color: var(--text-muted);">Pencatatan terpusat di PostgreSQL untuk riwayat diagnostik, inventaris logistik medis, dan shift tenaga kesehatan.</p>
+    </div>
+  </div>
+  <a href="/predict" class="btn btn-primary">Mulai Prediksi Scan AI &rarr;</a>
+</div>
+{% endblock %}

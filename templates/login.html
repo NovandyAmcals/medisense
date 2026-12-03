@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Masuk — MediSense</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="/static/js/theme.js" defer></script>
+</head>
+<body>
+  <div class="auth-split">
+    <div class="auth-left">
+      <a href="/" class="brand">
+        <div class="brand-badge">+</div>
+        <div class="brand-title"><strong style="color:#f0f9ff;">MediSense</strong><span>Portal Pemindaian AI &amp; Rumah Sakit</span></div>
+      </a>
+      <div>
+        <h1>DIAGNOSTIK AI UNTUK <span>KLINIK MODERN</span></h1>
+        <p style="color:#94b8c7; margin-top:0.9rem; max-width:420px;">Akses terpadu untuk administrator, dokter, perawat, dan staf logistik rumah sakit.</p>
+      </div>
+      <div class="grid-3" style="border-top:1px solid rgba(240,249,255,0.15); padding-top:1.1rem; font-size:0.8rem;">
+        <div><strong style="color:#2dd4bf; display:block;">Vision AI</strong><span style="color:#94b8c7;">Deteksi risiko citra instan.</span></div>
+        <div><strong style="color:#2dd4bf; display:block;">Riwayat Pasien</strong><span style="color:#94b8c7;">Rekam medis PostgreSQL.</span></div>
+        <div><strong style="color:#2dd4bf; display:block;">Infrastruktur Cloud</strong><span style="color:#94b8c7;">Siap untuk Neon &amp; Render.</span></div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <button type="button" class="btn btn-outline theme-btn" onclick="toggleTheme()" style="position:absolute; top:1.5rem; right:1.5rem;">Mode Gelap</button>
+      <div class="card auth-box">
+        <h2 style="font-size:1.85rem; margin-bottom:0.25rem;">Masuk ke Sistem</h2>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:1.3rem;">Masukkan username atau email untuk mengakses konsol.</p>
+        {% if error %}
+          <div style="background:var(--danger-bg); color:var(--danger); padding:0.65rem 0.9rem; border-radius:10px; font-size:0.84rem; margin-bottom:1rem;">{{ error }}</div>
+        {% endif %}
+        <form action="/login" method="post">
+          <div class="form-group">
+            <label>Username atau Email</label>
+            <input type="text" name="identifier" class="form-control" placeholder="admin atau dr.clarissa" required />
+          </div>
+          <div class="form-group">
+            <label>Kata Sandi</label>
+            <input type="password" name="password" class="form-control" placeholder="Masukkan kata sandi" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.4rem;">Masuk</button>
+        </form>
+        <p style="text-align:center; font-size:0.84rem; color:var(--text-muted); margin-top:1.1rem;">
+          Belum memiliki akun? <a href="/register" style="color:var(--gold-dark); font-weight:600;">Daftar sekarang</a>
+        </p>
+        <p style="text-align:center; font-size:0.76rem; color:var(--text-muted); margin-top:0.4rem;">
+          Admin: <code>admin</code> / <code>admin123</code> &bull; Dokter: <code>dr.clarissa</code> / <code>doctor123</code>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

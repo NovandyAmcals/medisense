@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MediSense — Diagnostik Pemindaian AI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="/static/js/theme.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <a href="/" class="brand">
+      <div class="brand-badge">+</div>
+      <div class="brand-title">
+        <strong>MediSense</strong>
+        <span>Portal Pemindaian AI &amp; Rumah Sakit</span>
+      </div>
+    </a>
+
+    <nav class="nav-pills">
+      <a href="/" class="{% if active_page == 'home' %}active{% endif %}">Beranda</a>
+      <a href="/predict" class="{% if active_page == 'predict' %}active{% endif %}">Prediksi Scan AI</a>
+      <a href="/about" class="{% if active_page == 'about' %}active{% endif %}">Tentang</a>
+      <a href="/contact" class="{% if active_page == 'contact' %}active{% endif %}">Hubungi Kami</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="btn btn-outline theme-btn" onclick="toggleTheme()">Mode Gelap</button>
+      {% if user %}
+        <a href="/admin/dashboard" class="btn btn-outline">Panel Admin</a>
+        <a href="/logout" class="btn btn-primary">Keluar</a>
+      {% else %}
+        <a href="/login" class="btn btn-outline">Masuk</a>
+        <a href="/register" class="btn btn-primary">Daftar</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom: 0.75rem;">
+          <div class="brand-badge">+</div>
+          <div class="brand-title">
+            <strong>MediSense</strong>
+            <span>Portal Pemindaian AI &amp; Rumah Sakit</span>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); max-width: 320px;">
+          Platform prediksi citra medis berbasis AI dan operasional rumah sakit yang didukung oleh FastAPI, Scikit-Learn, dan Neon PostgreSQL.
+        </p>
+      </div>
+      <div>
+        <h4>Diagnostik</h4>
+        <ul>
+          <li><a href="/predict">Unggah Scan &amp; Prediksi</a></li>
+          <li><a href="/predict?risk_filter=high">Kasus Risiko Tinggi</a></li>
+          <li><a href="/about">Model AI &amp; Dataset</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Konsol Rumah Sakit</h4>
+        <ul>
+          <li><a href="/admin/dashboard">Dasbor Admin</a></li>
+          <li><a href="/admin/logs">Riwayat Scan Pasien</a></li>
+          <li><a href="/admin/supplies">Logistik Medis</a></li>
+          <li><a href="/admin/settings">Staf &amp; Pengaturan</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Akun &amp; Layanan</h4>
+        <ul>
+          <li><a href="/login">Masuk Dokter / Admin</a></li>
+          <li><a href="/register">Pendaftaran Staf</a></li>
+          <li><a href="/contact">Dukungan &amp; Kontak</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}MediSense — Skrining Citra Medis Berbasis AI{% endblock %}
+{% block content %}
+<section class="hero-grid">
+  <div>
+    <span class="eyebrow">Skrining Citra Medis Berbantuan AI</span>
+    <h1 class="hero-title">Analisis pemindaian diagnostik yang cepat dan terukur.</h1>
+    <p class="hero-sub">
+      Unggah citra pemindaian medis atau mikroskopi untuk menjalankan deteksi kelainan berbasis AI secara otomatis, menyimpan rekam diagnostik pasien di PostgreSQL, serta mengelola staf medis dan logistik rumah sakit.
+    </p>
+
+    <form action="/predict" method="get" class="search-pill">
+      <input type="text" name="q" placeholder="Cari nama pasien atau ID kasus (mis. SCN-2026-001)..." />
+      <button type="submit" class="btn btn-primary">Cari</button>
+    </form>
+
+    <div class="chips">
+      <span>Akses Cepat:</span>
+      <a href="/predict" class="chip">+ Unggah Scan &amp; Prediksi</a>
+      <a href="/predict?risk_filter=high" class="chip">Kasus Risiko Tinggi</a>
+      <a href="/admin/dashboard" class="chip">Dasbor Admin</a>
+    </div>
+  </div>
+
+  <div class="card" style="border: 1px solid var(--border);">
+    <span class="eyebrow">Telemetri Model Vision AI Terlatih</span>
+    <h2 style="font-size: 1.65rem; margin-bottom: 0.45rem;">{{ metrics.model_name }}</h2>
+    <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.4rem;">
+      Dataset: <strong>{{ metrics.dataset_name }}</strong> ({{ metrics.train_images }} data latih / {{ metrics.test_images }} data uji).
+    </p>
+
+    <div class="grid-2" style="gap: 0.9rem; margin-bottom: 1.4rem;">
+      <div style="background: var(--bg-subtle); padding: 0.95rem; border-radius: 14px; border: 1px solid var(--border);">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Akurasi Pengujian</div>
+        <div style="font-size: 1.85rem; font-weight: 700; color: var(--gold-dark);">{{ metrics.accuracy }}%</div>
+      </div>
+      <div style="background: var(--bg-subtle); padding: 0.95rem; border-radius: 14px; border: 1px solid var(--border);">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Skor ROC-AUC</div>
+        <div style="font-size: 1.85rem; font-weight: 700; color: var(--text-primary);">{{ metrics.roc_auc }}</div>
+      </div>
+    </div>
+
+    <a href="/predict" class="btn btn-primary" style="width: 100%;">Buka Prediksi Scan AI &rarr;</a>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Spesifikasi Detail Model AI &amp; Dataset</span>
+  <h2 style="font-size: 2rem; margin-bottom: 1.25rem;">Cara Kerja Model AI</h2>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--gold-dark); margin-bottom: 0.6rem;">
+        1. Dataset &amp; Preprocessing
+      </h3>
+      <h4 style="font-size: 1rem; margin-bottom: 0.45rem; font-family: 'Inter', sans-serif;">{{ metrics.dataset_name }}</h4>
+      <p style="font-size: 0.88rem; color: var(--text-muted);">
+        Setiap citra pemindaian yang diunggah diubah ukurannya menjadi <strong>128&times;128</strong> <em>grayscale</em> dan diekstraksi menjadi <strong>12 fitur radiomik &amp; tekstur</strong> (rata-rata intensitas, persentil, sebaran IQR, kepadatan gradien tepi, rasio lesi fokal, dan fraksi opasitas tinggi).
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--gold-dark); margin-bottom: 0.6rem;">
+        2. Pemilihan Algoritma
+      </h3>
+      <h4 style="font-size: 1rem; margin-bottom: 0.45rem; font-family: 'Inter', sans-serif;">HistGradientBoosting + StandardScaler</h4>
+      <p style="font-size: 0.88rem; color: var(--text-muted);">
+        Kombinasi <em>StandardScaler</em> dan <em>HistGradientBoostingClassifier</em> mampu menangkap hubungan non-linear antara kontras jaringan, lesi fokal, dan tingkat risiko kelainan secara cepat serta tersimpan rapi dalam berkas <code>vision_ai_model.joblib</code>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--gold-dark); margin-bottom: 0.6rem;">
+        3. Metrik Evaluasi
+      </h3>
+      <h4 style="font-size: 1rem; margin-bottom: 0.45rem; font-family: 'Inter', sans-serif;">Hasil Pengujian Data Holdout</h4>
+      <ul style="list-style: none; font-size: 0.88rem; color: var(--text-muted);">
+        <li><strong>Accuracy:</strong> {{ metrics.accuracy }}%</li>
+        <li><strong>ROC-AUC:</strong> {{ metrics.roc_auc }}</li>
+        <li><strong>Precision (Abnormal):</strong> {{ metrics.precision_abnormal }}%</li>
+        <li><strong>Recall (Abnormal):</strong> {{ metrics.recall_abnormal }}%</li>
+        <li><strong>F1-Score (Abnormal):</strong> {{ metrics.f1_abnormal }}%</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

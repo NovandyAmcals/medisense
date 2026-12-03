@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>{% block title %}Konsol Admin — MediSense{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="/static/js/theme.js" defer></script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div>
+        <div class="brand" style="padding: 0.25rem 0.5rem 1rem;">
+          <div class="brand-badge">+</div>
+          <div class="brand-title"><strong>Admin</strong><span>MediSense</span></div>
+        </div>
+        <div class="sidebar-label">Utama</div>
+        <a href="/admin/dashboard" class="sidebar-link {% if active_admin == 'dashboard' %}active{% endif %}">Dasbor</a>
+        <div class="sidebar-label">Klinis &amp; Logistik</div>
+        <a href="/admin/logs" class="sidebar-link {% if active_admin == 'logs' %}active{% endif %}">Riwayat Scan Pasien</a>
+        <a href="/admin/supplies" class="sidebar-link {% if active_admin == 'supplies' %}active{% endif %}">Logistik Medis</a>
+        <div class="sidebar-label">Administrasi</div>
+        <a href="/admin/settings" class="sidebar-link {% if active_admin == 'settings' %}active{% endif %}">Staf &amp; Pengaturan</a>
+      </div>
+      <div style="border-top: 1px solid var(--border); padding-top: 0.9rem;">
+        <a href="/" class="sidebar-link">Lihat Situs Publik</a>
+        <a href="/logout" class="sidebar-link" style="color: var(--danger);">Keluar</a>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <div class="admin-top">
+        <div>
+          <span class="eyebrow" style="margin-bottom: 0.1rem;">Konsol Manajemen Rumah Sakit</span>
+          <h1 style="font-size: 1.8rem;">{% block admin_title %}Dasbor{% endblock %}</h1>
+        </div>
+        <div style="display: flex; gap: 0.65rem; align-items: center;">
+          <button type="button" class="btn btn-outline theme-btn" onclick="toggleTheme()">Mode Gelap</button>
+          <a href="/predict" class="btn btn-primary">+ Prediksi Scan Baru</a>
+        </div>
+      </div>
+      {% block admin_body %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>

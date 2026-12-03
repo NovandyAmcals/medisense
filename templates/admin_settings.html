@@ -1,0 +1,588 @@
+{% extends "admin_base.html" %}
+{% block admin_title %}Kebijakan Rumah Sakit &amp; Manajemen Staf{% endblock %}
+{% block admin_body %}
+<style>
+  .cselect-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .cselect-trigger {
+    width: 100%;
+    padding: 0.62rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .cselect-trigger:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  .cselect-arrow {
+    font-size: 0.72rem;
+    opacity: 0.65;
+  }
+  .cselect-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    z-index: 1200;
+    padding: 0.45rem;
+  }
+  .cselect-menu.open {
+    display: block;
+  }
+  .cselect-search {
+    width: 100%;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    margin-bottom: 0.4rem;
+  }
+  .cselect-search:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  .cselect-list {
+    max-height: 185px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cselect-item {
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: background-color 0.15s;
+  }
+  .cselect-item:hover, .cselect-item.active {
+    background: var(--bg-subtle);
+    font-weight: 600;
+  }
+
+  /* 2 Tombol Shift Pagi & Shift Malam */
+  .shift-toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .shift-period-btn {
+    padding: 0.58rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .shift-period-btn.selected {
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  }
+  .shift-period-btn.grayed {
+    background: rgba(148, 163, 184, 0.15);
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.28);
+    opacity: 0.58;
+  }
+  .shift-period-btn.grayed:hover {
+    opacity: 0.82;
+  }
+</style>
+
+<div style="display:grid; grid-template-columns: 1fr 1.55fr; gap: 1.5rem; align-items: start;">
+  <div>
+    <!-- Pengaturan Kebijakan Triase -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3 style="font-size:1.2rem; margin-bottom:0.9rem;">Aturan Triase &amp; Klinis</h3>
+      <form action="/admin/settings/policy" method="post">
+        <div class="form-group">
+          <label>Batas Waktu Tindak Lanjut Risiko Tinggi (Jam)</label>
+          <input type="number" name="triage_sla_hours" class="form-control" value="{{ policy.triage_sla_hours if policy else 24 }}" required />
+        </div>
+        <div class="form-group">
+          <label>Ambang Batas Peringatan Keyakinan AI (%)</label>
+          <input type="number" step="0.1" name="high_risk_alert_threshold" class="form-control" value="{{ policy.high_risk_alert_threshold if policy else 75.0 }}" required />
+        </div>
+        <div class="form-group">
+          <label>Maksimal Kasus Aktif per Dokter</label>
+          <input type="number" name="max_active_cases_per_doctor" class="form-control" value="{{ policy.max_active_cases_per_doctor if policy else 25 }}" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+      </form>
+    </div>
+
+    <!-- Form Tambah Dokter / Perawat / Staf (Inline, bukan pop-up) -->
+    <div class="card">
+      <h3 style="font-size:1.2rem; margin-bottom:0.9rem;">+ Tambah Dokter / Perawat / Staf</h3>
+      <form action="/admin/settings/staff/add" method="post" onsubmit="syncShiftValue('add')">
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" name="full_name" class="form-control" placeholder="Dr. Kevin Pratama, Sp.P" required /></div>
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="form-group"><label>Username</label><input type="text" name="username" class="form-control" placeholder="dr.kevin" required /></div>
+          <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" placeholder="kevin@medisense.id" required /></div>
+        </div>
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="form-group">
+            <label>Peran</label>
+            <select name="role" class="form-control">
+              <option value="doctor">Dokter</option>
+              <option value="nurse">Perawat</option>
+              <option value="staff">Staf</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Departemen</label>
+            <div class="cselect-wrap" id="cs_add_dept">
+              <input type="hidden" name="department" id="val_add_dept" value="Pulmonologi & Radiologi" />
+              <button type="button" class="cselect-trigger" onclick="toggleCSelect('cs_add_dept')">
+                <span id="lbl_add_dept">Pulmonologi &amp; Radiologi</span>
+                <span class="cselect-arrow">&#9662;</span>
+              </button>
+              <div class="cselect-menu">
+                <input type="text" class="cselect-search" placeholder="Cari departemen..." oninput="filterCSelect('cs_add_dept', this.value)" />
+                <div class="cselect-list" id="list_add_dept"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Jenis Shift</label>
+          <input type="hidden" id="val_add_period" value="Shift Pagi" />
+          <input type="hidden" name="shift" id="val_add_shift" value="Shift Pagi (07:00-15:00)" />
+          <div class="shift-toggle-group">
+            <button type="button" id="btn_add_day" class="shift-period-btn selected" onclick="selectShiftPeriod('add', 'Shift Pagi')">Shift Pagi</button>
+            <button type="button" id="btn_add_night" class="shift-period-btn grayed" onclick="selectShiftPeriod('add', 'Shift Malam')">Shift Malam</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="form-group">
+            <label>Jam Mulai (Kelipatan 30m)</label>
+            <div class="cselect-wrap" id="cs_add_start">
+              <input type="hidden" id="val_add_start" value="07:00" />
+              <button type="button" class="cselect-trigger" onclick="toggleCSelect('cs_add_start')">
+                <span id="lbl_add_start">07:00</span>
+                <span class="cselect-arrow">&#9662;</span>
+              </button>
+              <div class="cselect-menu">
+                <input type="text" class="cselect-search" placeholder="Cari jam (mis. 07:30)..." oninput="filterCSelect('cs_add_start', this.value)" />
+                <div class="cselect-list" id="list_add_start"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Jam Selesai (Kelipatan 30m)</label>
+            <div class="cselect-wrap" id="cs_add_end">
+              <input type="hidden" id="val_add_end" value="15:00" />
+              <button type="button" class="cselect-trigger" onclick="toggleCSelect('cs_add_end')">
+                <span id="lbl_add_end">15:00</span>
+                <span class="cselect-arrow">&#9662;</span>
+              </button>
+              <div class="cselect-menu">
+                <input type="text" class="cselect-search" placeholder="Cari jam (mis. 15:30)..." oninput="filterCSelect('cs_add_end', this.value)" />
+                <div class="cselect-list" id="list_add_end"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group"><label>Kata Sandi Sementara</label><input type="password" name="temp_password" class="form-control" placeholder="Min. 8 karakter" required /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Tambah Staf</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Direktori Staf dengan Tombol Pop-up Edit -->
+  <div class="card">
+    <h3 style="font-size:1.2rem; margin-bottom:0.9rem;">Direktori Dokter, Perawat &amp; Staf</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staf Medis</th>
+            <th>Departemen &amp; Jam Shift</th>
+            <th>Peran</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in staff_list %}
+          <tr>
+            <td>
+              <strong>{{ m.full_name }}</strong><br />
+              <span style="font-size:0.75rem; color:var(--text-muted);">{{ m.username }} &bull; {{ m.email }}</span>
+            </td>
+            <td style="font-size:0.84rem;">
+              <strong>{{ m.department }}</strong><br />
+              <span style="color:var(--text-muted);">{{ m.shift }}</span>
+            </td>
+            <td>
+              {% if m.role == 'admin' %}
+                <span class="badge badge-gold">Admin</span>
+              {% elif m.role == 'doctor' %}
+                <span class="badge badge-success">Dokter</span>
+              {% elif m.role == 'nurse' %}
+                <span class="badge badge-success">Perawat</span>
+              {% else %}
+                <span class="badge">Staf</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex; gap:0.35rem; align-items:center;">
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  data-id="{{ m.id }}"
+                  data-fullname="{{ m.full_name }}"
+                  data-username="{{ m.username }}"
+                  data-email="{{ m.email }}"
+                  data-department="{{ m.department }}"
+                  data-shift="{{ m.shift }}"
+                  data-role="{{ m.role }}"
+                  onclick="openEditStaffModal(this)"
+                >
+                  Edit
+                </button>
+                {% if m.username != 'admin' %}
+                <form action="/admin/settings/staff/delete/{{ m.id }}" method="post" onsubmit="return confirm('Hapus akun staf ini?');">
+                  <button type="submit" class="btn btn-danger">Hapus</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up Modal Edit Staf, Departemen & Jam Shift -->
+<!-- Pop-up Modal Edit Staf, Departemen & Jam Shift -->
+<div id="editStaffModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.58); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
+  <div class="card" style="width:100%; max-width:520px; overflow:visible;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3 style="font-size:1.25rem;">Edit Staf, Departemen &amp; Shift</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeEditStaffModal()">Tutup</button>
+    </div>
+
+    <form id="editStaffForm" method="post" onsubmit="syncShiftValue('edit')">
+      <input type="hidden" id="edit_staff_locked_role" name="role" value="" disabled />
+
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="edit_staff_fullname" name="full_name" class="form-control" required />
+      </div>
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="edit_staff_username" name="username" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="edit_staff_email" name="email" class="form-control" required />
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div class="form-group">
+          <label>Peran</label>
+          <select id="edit_staff_role" name="role" class="form-control">
+            <option value="admin">Admin</option>
+            <option value="doctor">Dokter</option>
+            <option value="nurse">Perawat</option>
+            <option value="staff">Staf</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Departemen</label>
+          <div class="cselect-wrap" id="cs_edit_dept">
+            <input type="hidden" name="department" id="val_edit_dept" value="Pulmonologi & Radiologi" />
+            <button type="button" class="cselect-trigger" onclick="toggleCSelect('cs_edit_dept')">
+              <span id="lbl_edit_dept">Pulmonologi &amp; Radiologi</span>
+              <span class="cselect-arrow">&#9662;</span>
+            </button>
+            <div class="cselect-menu">
+              <input type="text" class="cselect-search" placeholder="Cari departemen..." oninput="filterCSelect('cs_edit_dept', this.value)" />
+              <div class="cselect-list" id="list_edit_dept"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Jenis Shift</label>
+        <input type="hidden" id="val_edit_period" value="Shift Pagi" />
+        <input type="hidden" name="shift" id="val_edit_shift" value="Shift Pagi (07:00-15:00)" />
+        <div class="shift-toggle-group">
+          <button type="button" id="btn_edit_day" class="shift-period-btn selected" onclick="selectShiftPeriod('edit', 'Shift Pagi')">Shift Pagi</button>
+          <button type="button" id="btn_edit_night" class="shift-period-btn grayed" onclick="selectShiftPeriod('edit', 'Shift Malam')">Shift Malam</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div class="form-group">
+          <label>Jam Mulai (Kelipatan 30m)</label>
+          <div class="cselect-wrap" id="cs_edit_start">
+            <input type="hidden" id="val_edit_start" value="07:00" />
+            <button type="button" class="cselect-trigger" onclick="toggleCSelect('cs_edit_start')">
+              <span id="lbl_edit_start">07:00</span>
+              <span class="cselect-arrow">&#9662;</span>
+            </button>
+            <div class="cselect-menu">
+              <input type="text" class="cselect-search" placeholder="Cari jam (mis. 07:30)..." oninput="filterCSelect('cs_edit_start', this.value)" />
+              <div class="cselect-list" id="list_edit_start"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Jam Selesai (Kelipatan 30m)</label>
+          <div class="cselect-wrap" id="cs_edit_end">
+            <input type="hidden" id="val_edit_end" value="15:00" />
+            <button type="button" class="cselect-trigger" onclick="toggleCSelect('cs_edit_end')">
+              <span id="lbl_edit_end">15:00</span>
+              <span class="cselect-arrow">&#9662;</span>
+            </button>
+            <div class="cselect-menu">
+              <input type="text" class="cselect-search" placeholder="Cari jam (mis. 15:30)..." oninput="filterCSelect('cs_edit_end', this.value)" />
+              <div class="cselect-list" id="list_edit_end"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.6rem; justify-content:flex-end; margin-top:0.75rem;">
+        <button type="button" class="btn btn-outline" onclick="closeEditStaffModal()">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const DEPARTMENTS = [
+    "Administrasi Rumah Sakit",
+    "Pulmonologi & Radiologi",
+    "Triase Diagnostik",
+    "Logistik Medis",
+    "Instalasi Gawat Darurat (IGD)",
+    "Penyakit Dalam",
+    "Laboratorium Klinik",
+    "Farmasi Rumah Sakit",
+    "Radiologi & Pencitraan",
+    "Kardiologi",
+    "Perawatan Intensif (ICU)",
+    "Rekam Medis & IT"
+  ];
+
+  const TIME_SLOTS = [];
+  for (let h = 0; h < 24; h++) {
+    const hh = String(h).padStart(2, "0");
+    TIME_SLOTS.push(`${hh}:00`);
+    TIME_SLOTS.push(`${hh}:30`);
+  }
+
+  function populateCSelect(wrapId, items, onSelectCallback) {
+    const listEl = document.getElementById("list_" + wrapId.replace("cs_", ""));
+    listEl.innerHTML = "";
+    items.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "cselect-item";
+      div.textContent = item;
+      div.dataset.value = item;
+      div.onclick = () => {
+        setCSelectValue(wrapId, item);
+        closeAllCSelects();
+        if (onSelectCallback) onSelectCallback(item);
+      };
+      listEl.appendChild(div);
+    });
+  }
+
+  function setCSelectValue(wrapId, value) {
+    const key = wrapId.replace("cs_", "");
+    const valInput = document.getElementById("val_" + key);
+    const lblSpan = document.getElementById("lbl_" + key);
+    const listEl = document.getElementById("list_" + key);
+
+    valInput.value = value;
+    lblSpan.textContent = value;
+
+    let found = false;
+    listEl.querySelectorAll(".cselect-item").forEach(el => {
+      if (el.dataset.value === value) {
+        el.classList.add("active");
+        found = true;
+      } else {
+        el.classList.remove("active");
+      }
+    });
+    if (!found && value) {
+      const extra = document.createElement("div");
+      extra.className = "cselect-item active";
+      extra.textContent = value;
+      extra.dataset.value = value;
+      extra.onclick = () => {
+        setCSelectValue(wrapId, value);
+        closeAllCSelects();
+      };
+      listEl.prepend(extra);
+    }
+  }
+
+  function toggleCSelect(wrapId) {
+    const wrap = document.getElementById(wrapId);
+    const menu = wrap.querySelector(".cselect-menu");
+    const isOpen = menu.classList.contains("open");
+    closeAllCSelects();
+    if (!isOpen) {
+      menu.classList.add("open");
+      const searchInput = menu.querySelector(".cselect-search");
+      searchInput.value = "";
+      filterCSelect(wrapId, "");
+      setTimeout(() => searchInput.focus(), 20);
+    }
+  }
+
+  function filterCSelect(wrapId, query) {
+    const q = query.toLowerCase().trim();
+    const wrap = document.getElementById(wrapId);
+    wrap.querySelectorAll(".cselect-item").forEach(item => {
+      const match = item.textContent.toLowerCase().includes(q);
+      item.style.display = match ? "block" : "none";
+    });
+  }
+
+  function closeAllCSelects() {
+    document.querySelectorAll(".cselect-menu.open").forEach(m => m.classList.remove("open"));
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".cselect-wrap")) {
+      closeAllCSelects();
+    }
+  });
+
+  function selectShiftPeriod(prefix, period) {
+    document.getElementById(`val_${prefix}_period`).value = period;
+    const dayBtn = document.getElementById(`btn_${prefix}_day`);
+    const nightBtn = document.getElementById(`btn_${prefix}_night`);
+
+    if (period === "Shift Pagi") {
+      dayBtn.classList.add("selected");
+      dayBtn.classList.remove("grayed");
+      nightBtn.classList.add("grayed");
+      nightBtn.classList.remove("selected");
+    } else {
+      nightBtn.classList.add("selected");
+      nightBtn.classList.remove("grayed");
+      dayBtn.classList.add("grayed");
+      dayBtn.classList.remove("selected");
+    }
+    syncShiftValue(prefix);
+  }
+
+  function syncShiftValue(prefix) {
+    const period = document.getElementById(`val_${prefix}_period`).value;
+    const start = document.getElementById(`val_${prefix}_start`).value;
+    const end = document.getElementById(`val_${prefix}_end`).value;
+    document.getElementById(`val_${prefix}_shift`).value = `${period} (${start}-${end})`;
+  }
+
+  function openEditStaffModal(btn) {
+    const id = btn.dataset.id;
+    const fullName = btn.dataset.fullname;
+    const username = btn.dataset.username;
+    const email = btn.dataset.email;
+    const dept = btn.dataset.department || "Pulmonologi & Radiologi";
+    const shiftStr = btn.dataset.shift || "Shift Pagi (07:00-15:00)";
+    const role = btn.dataset.role || "doctor";
+
+    document.getElementById("editStaffForm").action = "/admin/settings/staff/update/" + id;
+    document.getElementById("edit_staff_fullname").value = fullName;
+
+    const userField = document.getElementById("edit_staff_username");
+    userField.value = username;
+    userField.readOnly = (username === "admin");
+
+    document.getElementById("edit_staff_email").value = email;
+
+    const roleSelect = document.getElementById("edit_staff_role");
+    const lockedRoleInput = document.getElementById("edit_staff_locked_role");
+    roleSelect.value = role;
+
+    if (username === "admin") {
+      roleSelect.disabled = true;
+      lockedRoleInput.disabled = false;
+      lockedRoleInput.value = role;
+    } else {
+      roleSelect.disabled = false;
+      lockedRoleInput.disabled = true;
+      lockedRoleInput.value = "";
+    }
+
+    setCSelectValue("cs_edit_dept", dept);
+
+    const isNight = shiftStr.toLowerCase().includes("malam");
+    selectShiftPeriod("edit", isNight ? "Shift Malam" : "Shift Pagi");
+
+    const timeMatch = shiftStr.match(/(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/);
+    const startVal = timeMatch ? timeMatch[1] : (isNight ? "22:00" : "07:00");
+    const endVal = timeMatch ? timeMatch[2] : (isNight ? "07:00" : "15:00");
+
+    setCSelectValue("cs_edit_start", startVal);
+    setCSelectValue("cs_edit_end", endVal);
+    syncShiftValue("edit");
+
+    document.getElementById("editStaffModal").style.display = "flex";
+  }
+
+  function closeEditStaffModal() {
+    closeAllCSelects();
+    document.getElementById("editStaffModal").style.display = "none";
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateCSelect("cs_add_dept", DEPARTMENTS);
+    populateCSelect("cs_add_start", TIME_SLOTS, () => syncShiftValue("add"));
+    populateCSelect("cs_add_end", TIME_SLOTS, () => syncShiftValue("add"));
+
+    populateCSelect("cs_edit_dept", DEPARTMENTS);
+    populateCSelect("cs_edit_start", TIME_SLOTS, () => syncShiftValue("edit"));
+    populateCSelect("cs_edit_end", TIME_SLOTS, () => syncShiftValue("edit"));
+
+    setCSelectValue("cs_add_dept", "Pulmonologi & Radiologi");
+    setCSelectValue("cs_add_start", "07:00");
+    setCSelectValue("cs_add_end", "15:00");
+    syncShiftValue("add");
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Buat Akun — MediSense</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="/static/js/theme.js" defer></script>
+</head>
+<body>
+  <div class="auth-split">
+    <div class="auth-left">
+      <a href="/" class="brand">
+        <div class="brand-badge">+</div>
+        <div class="brand-title"><strong style="color:#f0f9ff;">MediSense</strong><span>Portal Pemindaian AI &amp; Rumah Sakit</span></div>
+      </a>
+      <div>
+        <h1>DIAGNOSTIK AI UNTUK <span>KLINIK MODERN</span></h1>
+        <p style="color:#94b8c7; margin-top:0.9rem; max-width:420px;">Daftarkan akun staf medis untuk berkolaborasi dalam triase pemindaian dan catatan klinis.</p>
+      </div>
+      <div style="font-size:0.8rem; color:#94b8c7;">&copy; 2026 MediSense Health Systems</div>
+    </div>
+
+    <div class="auth-right">
+      <button type="button" class="btn btn-outline theme-btn" onclick="toggleTheme()" style="position:absolute; top:1.5rem; right:1.5rem;">Mode Gelap</button>
+      <div class="card auth-box">
+        <h2 style="font-size:1.8rem; margin-bottom:0.25rem;">Pendaftaran Akun</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.1rem;">Lengkapi profil staf klinis Anda.</p>
+        {% if error %}
+          <div style="background:var(--danger-bg); color:var(--danger); padding:0.65rem 0.9rem; border-radius:10px; font-size:0.84rem; margin-bottom:1rem;">{{ error }}</div>
+        {% endif %}
+        <form action="/register" method="post">
+          <div class="form-group"><label>Nama Lengkap</label><input type="text" name="full_name" class="form-control" required /></div>
+          <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" required /></div>
+          <div class="form-group"><label>Nomor Telepon</label><input type="text" name="phone" class="form-control" required /></div>
+          <div class="form-group"><label>Kata Sandi</label><input type="password" name="password" class="form-control" required /></div>
+          <div class="form-group"><label>Konfirmasi Kata Sandi</label><input type="password" name="confirm_password" class="form-control" required /></div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.4rem;">Buat Akun</button>
+        </form>
+        <p style="text-align:center; font-size:0.84rem; color:var(--text-muted); margin-top:1rem;">
+          Sudah terdaftar? <a href="/login" style="color:var(--gold-dark); font-weight:600;">Masuk</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
