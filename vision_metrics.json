@@ -1,6 +1,6 @@
 {
     "model_name": "HistGradientBoosting Vision Classifier + Radiomic Feature Extractor",
-    "dataset_name": "Kaggle-Style Thoracic & Cellular Scan Dataset (280 Medical Scans)",
+    "dataset_name": "Balanced 50/50 Kaggle Brain MRI Subset (280 Scans)",
     "total_images": 280,
     "train_images": 224,
     "test_images": 56,
@@ -18,19 +18,19 @@
         "high_opacity_ratio",
         "low_density_ratio"
     ],
-    "accuracy": 100.0,
-    "roc_auc": 1.0,
-    "precision_abnormal": 100.0,
-    "recall_abnormal": 100.0,
-    "f1_abnormal": 100.0,
+    "accuracy": 87.5,
+    "roc_auc": 0.9426,
+    "precision_abnormal": 86.21,
+    "recall_abnormal": 89.29,
+    "f1_abnormal": 87.72,
     "confusion_matrix": [
         [
-            28,
-            0
+            24,
+            4
         ],
         [
-            0,
-            28
+            3,
+            25
         ]
     ]
 }

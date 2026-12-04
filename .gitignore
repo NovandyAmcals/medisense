@@ -8,3 +8,4 @@ __pycache__/
 *.pyc
 >>>>>>> 78604be70b9b747c666c27acf4403aa7c6a8c492
 .env
+dataset_50_50/
