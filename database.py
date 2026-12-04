@@ -2,7 +2,12 @@ import os
 from datetime import datetime
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Text
 from sqlalchemy.orm import declarative_base, sessionmaker
+from pathlib import Path
+from dotenv import load_dotenv
 
+
+ENV_PATH = Path(__file__).resolve().parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH, override=True)
 # Neon / Render PostgreSQL connection string via DATABASE_URL env var
 # Example: postgresql://user:pass@ep-xyz.region.aws.neon.tech/neondb?sslmode=require
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./medisense_pro.db")

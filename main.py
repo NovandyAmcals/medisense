@@ -85,20 +85,11 @@ def seed_database(db: Session):
     if db.query(HospitalPolicy).count() == 0:
         db.add(HospitalPolicy(triage_sla_hours=24, high_risk_alert_threshold=75.0, max_active_cases_per_doctor=25))
 
-    sample_copies = [
-        ("model_training/sample_images/abnormal/abnormal_1.png", "static/uploads/seed_abnormal_1.png"),
-        ("model_training/sample_images/normal/normal_1.png", "static/uploads/seed_normal_1.png"),
-        ("model_training/sample_images/abnormal/abnormal_2.png", "static/uploads/seed_abnormal_2.png"),
-    ]
-    for src, dst in sample_copies:
-        if os.path.exists(src) and not os.path.exists(dst):
-            shutil.copy2(src, dst)
-
     if db.query(ScanPredictionRecord).count() == 0:
         db.add_all([
             ScanPredictionRecord(
                 case_code="SCN-2026-001", patient_name="Siti Rahmawati", patient_age=47,
-                gender="Perempuan", scan_type="Thoracic Scan", image_filename="seed_abnormal_1.png",
+                gender="Perempuan", scan_type="Brain MRI", image_filename="seed_abnormal_1.png",
                 mean_intensity=0.582, edge_density=0.048, focal_ratio=1.34,
                 prediction_label="Abnormal / High Risk", risk_severity="High Risk",
                 confidence_score=96.40,
@@ -107,7 +98,7 @@ def seed_database(db: Session):
             ),
             ScanPredictionRecord(
                 case_code="SCN-2026-002", patient_name="Andi Pratama", patient_age=31,
-                gender="Laki-laki", scan_type="Thoracic Scan", image_filename="seed_normal_1.png",
+                gender="Laki-laki", scan_type="Brain MRI", image_filename="seed_normal_1.png",
                 mean_intensity=0.341, edge_density=0.021, focal_ratio=0.98,
                 prediction_label="Normal", risk_severity="Low Risk",
                 confidence_score=98.10,
@@ -116,7 +107,7 @@ def seed_database(db: Session):
             ),
             ScanPredictionRecord(
                 case_code="SCN-2026-003", patient_name="Dewi Kusuma", patient_age=54,
-                gender="Perempuan", scan_type="Cellular Microscopy", image_filename="seed_abnormal_2.png",
+                gender="Perempuan", scan_type="Brain MRI", image_filename="seed_abnormal_2.png",
                 mean_intensity=0.619, edge_density=0.055, focal_ratio=1.42,
                 prediction_label="Abnormal / High Risk", risk_severity="High Risk",
                 confidence_score=93.85,
@@ -190,7 +181,7 @@ async def predict_create(
     patient_name: str = Form(...),
     patient_age: int = Form(...),
     gender: str = Form("Perempuan"),
-    scan_type: str = Form("Thoracic Scan"),
+    scan_type: str = Form("Brain MRI"),
     clinical_notes: str = Form(""),
     scan_file: UploadFile = File(...),
     db: Session = Depends(get_db)
